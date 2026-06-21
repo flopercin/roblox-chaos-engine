@@ -1522,50 +1522,6 @@ Effects[38] = { name = "Сборщик искр", instant = true, run = function
 	end)
 end }
 
-Effects[39] = { name = "Кислородное голодание", instant = true, run = function(st)
-	local hum = Runtime.hum
-	local root = Runtime.root
-	if not hum or not root then return end
-
-	local capsule = Instance.new("Part")
-	capsule.Name = "OxyCapsule"
-	capsule.Size = Vector3.new(2, 4, 2)
-	capsule.Material = Enum.Material.Neon
-	capsule.Color = Color3.fromRGB(120, 255, 160)
-	capsule.Anchored = true
-	capsule.CanCollide = false
-
-	local angle = RNG:NextNumber(0, math.pi * 2)
-	local dist = RNG:NextNumber(18, 30)
-	local groundPos = (getGroundY(root.Position + Vector3.new(math.cos(angle)*dist, 0, math.sin(angle)*dist)))
-	capsule.CFrame = CFrame.new(groundPos + Vector3.new(0, 2, 0))
-	capsule.Parent = CleanupBin
-	Debris:AddItem(capsule, 35)
-
-	local healed = false
-	local conn
-	conn = capsule.Touched:Connect(function(hit)
-		if healed then return end
-		if Runtime.char and hit and hit:IsDescendantOf(Runtime.char) then
-			healed = true
-			if conn and conn.Connected then conn:Disconnect() end
-			local ti = TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-			tween(capsule, ti, { Transparency = 1, Size = Vector3.new(0.2, 0.2, 0.2) })
-			Debris:AddItem(capsule, 0.22)
-		end
-	end)
-
-	task.spawn(function()
-		local t0 = now()
-		while not healed and (now() - t0) < 30 do
-			if Runtime.hum then
-				Runtime.hum.Health = math.max(0, Runtime.hum.Health - 5)
-			end
-			task.wait(1)
-		end
-		if conn and conn.Connected then conn:Disconnect() end
-	end)
-end }
 
 Effects[41] = { name = "Статика", instant = true, run = function(st)
 	local hum = Runtime.hum
