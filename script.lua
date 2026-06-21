@@ -973,37 +973,6 @@ Effects[4] = { name = "Тяжелые ботинки", instant = false, run = fu
 	end
 end }
 
-Effects[5] = { name = "Гололед", instant = false, run = function(st)
-	local hum = Runtime.hum
-	local root = Runtime.root
-	if not hum or not root then return end
-	local att = Instance.new("Attachment")
-	att.Name = "Ice_Att"
-	att.Parent = root
-	addInstance(st, att)
-
-	local lv = Instance.new("LinearVelocity")
-	lv.Name = "Ice_LinearVelocity"
-	lv.Attachment0 = att
-	lv.RelativeTo = Enum.ActuatorRelativeTo.World
-	lv.MaxForce = math.huge
-	lv.VectorVelocity = Vector3.zero
-	lv.Parent = root
-	addInstance(st, lv)
-
-	addConn(st, RunService.Heartbeat:Connect(function()
-		if st.ended then return end
-		local dir = hum.MoveDirection
-		if dir.Magnitude > 0 then
-			local vel = root.AssemblyLinearVelocity
-			local desired = vel + (dir.Unit * 18)
-			lv.VectorVelocity = Vector3.new(desired.X, vel.Y, desired.Z)
-		else
-			local vel = root.AssemblyLinearVelocity
-			lv.VectorVelocity = Vector3.new(vel.X * 0.99, vel.Y, vel.Z * 0.99)
-		end
-	end))
-end }
 
 Effects[6] = { name = "Пьяная походка", instant = false, run = function(st)
 	local hum = Runtime.hum
@@ -3069,70 +3038,6 @@ Effects[76] = { name = "Вспышка ярости", instant = true, run = func
 	end)
 end }
 
-Effects[77] = { name = "Пол — это лава!", instant = false, run = function(st)
-	local bag = makeCleanupBag()
-	local root = Runtime.root
-	local hum = Runtime.hum
-	if not root or not hum then
-		return function() end
-	end
-
-	local smokePart = Instance.new("Part")
-	smokePart.Name = "LavaSmokeAnchor"
-	smokePart.Anchored = true
-	smokePart.CanCollide = false
-	smokePart.Transparency = 1
-	smokePart.Size = Vector3.new(1, 1, 1)
-	smokePart.Parent = CleanupBin
-	bag.addInst(smokePart)
-
-	local emitter = Instance.new("ParticleEmitter")
-	emitter.Rate = 35
-	emitter.Lifetime = NumberRange.new(0.7, 1.2)
-	emitter.Speed = NumberRange.new(1, 2)
-	emitter.Size = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 1.1),
-		NumberSequenceKeypoint.new(1, 2.2),
-	})
-	emitter.Transparency = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 0.3),
-		NumberSequenceKeypoint.new(1, 1),
-	})
-	emitter.Color = ColorSequence.new(Color3.fromRGB(120, 120, 120), Color3.fromRGB(60, 60, 60))
-	emitter.Parent = smokePart
-	bag.addInst(emitter)
-
-	task.spawn(function()
-		while bag.isAlive() do
-			if Runtime.root then
-				smokePart.CFrame = CFrame.new(Runtime.root.Position + Vector3.new(0, -2.7, 0))
-			end
-			task.wait(0.1)
-		end
-	end)
-
-	task.spawn(function()
-		while bag.isAlive() do
-			local h = Runtime.hum
-			local r = Runtime.root
-			if h and r then
-				local gp = (getGroundY(r.Position))
-				local above = (r.Position.Y - gp.Y) > 3.2
-				local state = h:GetState()
-				local jumping = (state == Enum.HumanoidStateType.Jumping) or (state == Enum.HumanoidStateType.Freefall)
-				if not (above or jumping) then
-					h.Health = math.max(0, h.Health - 6)
-				end
-			end
-			task.wait(0.5)
-		end
-	end)
-
-	st.inner.cleanup = function()
-		bag.cleanup()
-	end
-	return st.inner.cleanup
-end }
 
 Effects[78] = { name = "Математический штурм", instant = true, run = function(st)
 	local bag = makeCleanupBag()
