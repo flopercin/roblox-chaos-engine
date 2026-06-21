@@ -2188,50 +2188,6 @@ Effects[57] = { name = "Левитация", instant = false, run = function(st)
 	end))
 end }
 
-Effects[58] = { name = "Огненный след", instant = false, run = function(st)
-	local trailParts = {}
-	local lastDrop = 0
-
-	task.spawn(function()
-		while not st.ended do
-			local root = Runtime.root
-			local hum = Runtime.hum
-			if root and hum then
-				local moving = hum.MoveDirection.Magnitude > 0.1
-				if moving and (now() - lastDrop) > 0.25 then
-					lastDrop = now()
-					local p = Instance.new("Part")
-					p.Name = "FireTrail"
-					p.Size = Vector3.new(1.6, 0.2, 1.6)
-					p.Anchored = true
-					p.CanCollide = false
-					p.Transparency = 0.5
-					p.Material = Enum.Material.Neon
-					p.Color = Color3.fromRGB(255, 120, 60)
-					local gp = (getGroundY(root.Position))
-					p.CFrame = CFrame.new(gp + Vector3.new(0, 0.12, 0))
-					p.Parent = CleanupBin
-					Debris:AddItem(p, 4)
-					table.insert(trailParts, p)
-				end
-
-				for i = #trailParts, 1, -1 do
-					local p = trailParts[i]
-					if not p or not p.Parent then
-						table.remove(trailParts, i)
-					else
-						local rp = root.Position
-						if (Vector3.new(rp.X, 0, rp.Z) - Vector3.new(p.Position.X, 0, p.Position.Z)).Magnitude < 1.2 then
-							hum.Health = math.max(0, hum.Health - 2)
-						end
-					end
-				end
-			end
-			task.wait(0.08)
-		end
-	end)
-end }
-
 Effects[59] = { name = "Планирование", instant = false, run = function(st)
 	local root = Runtime.root
 	if not root then return end
